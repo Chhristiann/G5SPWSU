@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Clearpath CRM | Deal Pipeline</title>
+        <link rel="icon" type="image/png" href="app/static/images/clearpath-mark.png">
+        <link rel="stylesheet" href="app/static/css/styles.css">\n        <style>
+            /* Empty deal-pipeline layout */
+            .pipeline-empty-board {
+                display: grid;
+                grid-template-columns: repeat(4, minmax(220px, 1fr));
+                gap: 18px;
+                align-items: stretch;
+            }
+            .pipeline-stage {
+                min-height: 370px;
+                padding: 18px 16px;
+                border-radius: 13px;
+                background: #edf2f8;
+                box-sizing: border-box;
+            }
+            .pipeline-stage-heading {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 18px;
+                color: #526783;
+                font-size: 14px;
+            }
+            .pipeline-stage-heading span {
+                color: #98a8bd;
+            }
+            .pipeline-empty-state {
+                display: flex;
+                min-height: 280px;
+                align-items: flex-start;
+                justify-content: center;
+                padding-top: 32px;
+                box-sizing: border-box;
+                color: #91a1b6;
+                font-size: 14px;
+            }
+            @media (max-width: 1100px) {
+                .pipeline-empty-board {
+                    grid-template-columns: repeat(2, minmax(220px, 1fr));
+                }
+            }
+            @media (max-width: 620px) {
+                .pipeline-empty-board {
+                    grid-template-columns: 1fr;
+                }
+                .pipeline-stage {
+                    min-height: 230px;
+                }
+                .pipeline-empty-state {
+                    min-height: 140px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="app-shell">
+            <aside class="sidebar">
+                <a class="brand" href="#" data-view="deals">
+                    <img class="brand-logo" src="app/static/images/clearpath-logo.png" alt="Clearpath CRM">
+                    <span class="brand-caption">DEAL MANAGEMENT</span>
+                </a>
+
+                <div class="workspace-label">WORKSPACE</div>
+                <nav>
+                    <button class="nav-item active" data-view="deals">
+                        <span>⇄</span>Deal pipeline
+                    </button>
+                </nav>
+
+                <div class="sidebar-bottom">
+                    <div class="help-card">
+                        <div class="help-icon">✦</div>
+                        <strong>Every deal, moving forward.</strong>
+                        <p>Track opportunities from first contact through closing.</p>
+                    </div>
+                    <div class="user-mini">
+                        <div class="avatar" id="sidebar-avatar">U</div>
+                        <div>
+                            <strong id="sidebar-name">Signed in</strong>
+                            <small id="sidebar-role">Workspace user</small>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <main class="main">
+                <header class="topbar">
+                    <div class="breadcrumb">Workspace<span>/</span><strong id="page-name">Deal pipeline</strong></div>
+                    <div class="top-actions">
+                        <div class="avatar small" id="top-avatar">U</div>
+                        <button class="secondary-button" id="logout-button" type="button">Log out</button>
+                    </div>
+                </header>
+
+                <section class="content">
+                    <section id="deals-view" class="view">
+                        <div class="section-toolbar">
+                            <div>
+                                <h2>Deal pipeline</h2>
+                                <p>Track client progress, viewings, offers and closing stages.</p>
+                            </div>
+                            <div class="toolbar-actions">
+                                <button class="secondary-button" id="undo-btn" type="button">↶ Undo</button>
+                                <button class="secondary-button" id="redo-btn" type="button">↷ Redo</button>
+                                <button class="primary-button" data-add="deal" type="button">＋ New deal</button>
+                            </div>
+                        </div>
+                        <div id="deal-board" class="deal-board pipeline-empty-board">
+                            <section class="pipeline-stage">
+                                <div class="pipeline-stage-heading"><strong>Prospect</strong><span>0</span></div>
+                                <div class="pipeline-empty-state">No deals</div>
+                            </section>
+                            <section class="pipeline-stage">
+                                <div class="pipeline-stage-heading"><strong>Viewing</strong><span>0</span></div>
+                                <div class="pipeline-empty-state">No deals</div>
+                            </section>
+                            <section class="pipeline-stage">
+                                <div class="pipeline-stage-heading"><strong>Offer</strong><span>0</span></div>
+                                <div class="pipeline-empty-state">No deals</div>
+                            </section>
+                            <section class="pipeline-stage">
+                                <div class="pipeline-stage-heading"><strong>Under Contract</strong><span>0</span></div>
+                                <div class="pipeline-empty-state">No deals</div>
+                            </section>
+                            <section class="pipeline-stage">
+                                <div class="pipeline-stage-heading"><strong>Closed Won</strong><span>0</span></div>
+                                <div class="pipeline-empty-state">No deals</div>
+                            </section>
+                            <section class="pipeline-stage">
+                                <div class="pipeline-stage-heading"><strong>Closed Lost</strong><span>0</span></div>
+                                <div class="pipeline-empty-state">No deals</div>
+                            </section>
+                        </div>
+                    </section>
+
+                    <footer>
+                        <img class="footer-logo" src="app/static/images/clearpath-mark.png" alt="">
+                        CLEARPATH CRM
+                        <span>Clear direction for every deal.</span>
+                    </footer>
+                </section>
+            </main>
+        </div>
+
+        <div class="modal-backdrop hidden" id="modal">
+            <form class="modal-card" id="record-form">
+                <div class="modal-heading">
+                    <div>
+                        <div class="eyebrow">DEAL PIPELINE</div>
+                        <h2 id="modal-title">Add deal</h2>
+                    </div>
+                    <button type="button" class="close-button" id="close-modal" aria-label="Close">×</button>
+                </div>
+                <div id="form-fields" class="form-fields"></div>
+                <div class="modal-actions">
+                    <button type="button" class="secondary-button" id="cancel-modal">Cancel</button>
+                    <button class="primary-button" type="submit">Save deal</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="toast" id="toast"></div>
+        <script src="app/static/js/app.js"></script>
+    </body>
+</html>
