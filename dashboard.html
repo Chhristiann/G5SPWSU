@@ -2,170 +2,460 @@
 <html lang="en">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Clearpath CRM | Deal Pipeline</title>
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Clearpath CRM | Real Estate Workspace</title>
         <link rel="icon" type="image/png" href="app/static/images/clearpath-mark.png">
-        <link rel="stylesheet" href="app/static/css/styles.css">\n        <style>
-            /* Empty deal-pipeline layout */
-            .pipeline-empty-board {
-                display: grid;
-                grid-template-columns: repeat(4, minmax(220px, 1fr));
-                gap: 18px;
-                align-items: stretch;
-            }
-            .pipeline-stage {
-                min-height: 370px;
-                padding: 18px 16px;
-                border-radius: 13px;
-                background: #edf2f8;
-                box-sizing: border-box;
-            }
-            .pipeline-stage-heading {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                margin-bottom: 18px;
-                color: #526783;
-                font-size: 14px;
-            }
-            .pipeline-stage-heading span {
-                color: #98a8bd;
-            }
-            .pipeline-empty-state {
-                display: flex;
-                min-height: 280px;
-                align-items: flex-start;
-                justify-content: center;
-                padding-top: 32px;
-                box-sizing: border-box;
-                color: #91a1b6;
-                font-size: 14px;
-            }
-            @media (max-width: 1100px) {
-                .pipeline-empty-board {
-                    grid-template-columns: repeat(2, minmax(220px, 1fr));
-                }
-            }
-            @media (max-width: 620px) {
-                .pipeline-empty-board {
-                    grid-template-columns: 1fr;
-                }
-                .pipeline-stage {
-                    min-height: 230px;
-                }
-                .pipeline-empty-state {
-                    min-height: 140px;
-                }
-            }
-        </style>
+        <link rel="stylesheet" href="app/static/css/styles.css">
     </head>
     <body>
         <div class="app-shell">
             <aside class="sidebar">
-                <a class="brand" href="#" data-view="deals">
-                    <img class="brand-logo" src="app/static/images/clearpath-logo.png" alt="Clearpath CRM">
-                    <span class="brand-caption">DEAL MANAGEMENT</span>
-                </a>
-
+                <a class="brand" href="#" data-view="dashboard"><img class="brand-logo" src="app/static/images/clearpath-logo.png" alt="Clearpath CRM"><span class="brand-caption">REAL ESTATE WORKSPACE</span></a>
                 <div class="workspace-label">WORKSPACE</div>
                 <nav>
-                    <button class="nav-item active" data-view="deals">
-                        <span>⇄</span>Deal pipeline
-                    </button>
+                    <button class="nav-item active" data-view="dashboard"><span>▦</span>Overview</button>
+                    <button class="nav-item" data-view="deals"><span>⇄</span>Deal pipeline</button>
+                    <button class="nav-item" data-view="contacts"><span>♙</span>Leads & clients</button>
+                    <button class="nav-item" data-view="properties"><span>⌂</span>Properties</button>
+                    <button class="nav-item" data-view="agents"><span>♙</span>Find agents</button>
+                    <button class="nav-item" data-view="tasks"><span>☑</span>Tasks</button>
+                    <button class="nav-item" data-view="calendar"><span>▦</span>Calendar</button>
+                    <button class="nav-item" data-view="revenue"><span>$</span>Revenue</button>
+                    <button class="nav-item" data-view="messages"><span>✉</span>Messenger</button>
+                    <button class="nav-item" data-view="documents"><span>▤</span>Documents</button>
+                    <button class="nav-item" data-view="profile"><span>♙</span>Profile & settings</button>
+                    <button class="nav-item admin-only hidden" data-view="admin"><span>⚙</span>User administration</button>
                 </nav>
-
                 <div class="sidebar-bottom">
                     <div class="help-card">
                         <div class="help-icon">✦</div>
-                        <strong>Every deal, moving forward.</strong>
-                        <p>Track opportunities from first contact through closing.</p>
+                        <strong>Your business, in one place.</strong>
+                        <p>Keep clients, listings and deals moving forward.</p>
                     </div>
                     <div class="user-mini">
                         <div class="avatar" id="sidebar-avatar">U</div>
-                        <div>
-                            <strong id="sidebar-name">Signed in</strong>
-                            <small id="sidebar-role">Workspace user</small>
-                        </div>
+                        <div><strong id="sidebar-name">Signed in</strong><small id="sidebar-role">Workspace user</small></div>
                     </div>
                 </div>
             </aside>
-
             <main class="main">
                 <header class="topbar">
-                    <div class="breadcrumb">Workspace<span>/</span><strong id="page-name">Deal pipeline</strong></div>
+                    <div class="breadcrumb">Workspace<span>/</span><strong id="page-name">Overview</strong></div>
                     <div class="top-actions">
+                        <button class="notification-button" id="message-alert-button" type="button" aria-label="Unread messages" title="Unread messages">✉<span id="message-alert-count" class="notification-count hidden">0</span></button>
                         <div class="avatar small" id="top-avatar">U</div>
-                        <button class="secondary-button" id="logout-button" type="button">Log out</button>
+                        <button class="secondary-button" id="logout-button">Log out</button>
                     </div>
                 </header>
-
                 <section class="content">
-                    <section id="deals-view" class="view">
+                    <div class="welcome-row">
+                        <div>
+                            <div class="eyebrow" id="today-label">CLEARPATH CRM WORKSPACE</div>
+                            <h1 id="page-title">Welcome back<span>✦</span></h1>
+                            <p class="subheading" id="page-subtitle">Your real estate workspace at a glance.</p>
+                        </div>
+                    </div>
+                    <section id="dashboard-view" class="view">
+                        <div class="metric-grid">
+                            <article class="metric-card">
+                                <div class="metric-top">Active deals</div>
+                                <div class="metric-value" id="m-deals">—</div>
+                                <div class="metric-foot">Currently in pipeline</div>
+                            </article>
+                            <article class="metric-card">
+                                <div class="metric-top">Pipeline value</div>
+                                <div class="metric-value" id="m-value">—</div>
+                                <div class="metric-foot">Potential active revenue</div>
+                            </article>
+                            <article class="metric-card">
+                                <div class="metric-top">Leads & clients</div>
+                                <div class="metric-value" id="m-contacts">—</div>
+                                <div class="metric-foot">People in your network</div>
+                            </article>
+                            <article class="metric-card">
+                                <div class="metric-top">Open tasks</div>
+                                <div class="metric-value" id="m-tasks">—</div>
+                                <div class="metric-foot">Items needing attention</div>
+                            </article>
+                        </div>
+                        <div class="dashboard-grid">
+                            <article class="panel">
+                                <div class="panel-heading">
+                                    <div>
+                                        <h2>Deal pipeline</h2>
+                                        <p>Track opportunities from first contact to close.</p>
+                                    </div>
+                                    <button class="text-button" data-go="deals">View pipeline →</button>
+                                </div>
+                                <div id="pipeline-preview" class="pipeline-preview"></div>
+                            </article>
+                            <article class="panel">
+                                <div class="panel-heading">
+                                    <div>
+                                        <h2>Upcoming tasks</h2>
+                                        <p>Stay ahead of what’s next.</p>
+                                    </div>
+                                    <button class="text-button" data-go="tasks">See all →</button>
+                                </div>
+                                <div id="task-preview" class="compact-list"></div>
+                            </article>
+                        </div>
+                        <article class="panel">
+                            <div class="panel-heading">
+                                <div>
+                                    <h2>Recent activity</h2>
+                                </div>
+                            </div>
+                            <div id="activity-list" class="activity-list"></div>
+                        </article>
+                    </section>
+                    <section id="deals-view" class="view hidden">
                         <div class="section-toolbar">
                             <div>
                                 <h2>Deal pipeline</h2>
-                                <p>Track client progress, viewings, offers and closing stages.</p>
+                                <p>Track client progress, viewing, offers and closing stages.</p>
                             </div>
                             <div class="toolbar-actions">
-                                <button class="secondary-button" id="undo-btn" type="button">↶ Undo</button>
-                                <button class="secondary-button" id="redo-btn" type="button">↷ Redo</button>
-                                <button class="primary-button" data-add="deal" type="button">＋ New deal</button>
+                                <button class="secondary-button" id="undo-btn">↶ Undo</button>
+                                <button class="secondary-button" id="redo-btn">↷ Redo</button>
+                                <button class="primary-button" data-add="deal">＋ New deal</button>
                             </div>
                         </div>
-                        <div id="deal-board" class="deal-board pipeline-empty-board">
-                            <section class="pipeline-stage">
-                                <div class="pipeline-stage-heading"><strong>Prospect</strong><span>0</span></div>
-                                <div class="pipeline-empty-state">No deals</div>
-                            </section>
-                            <section class="pipeline-stage">
-                                <div class="pipeline-stage-heading"><strong>Viewing</strong><span>0</span></div>
-                                <div class="pipeline-empty-state">No deals</div>
-                            </section>
-                            <section class="pipeline-stage">
-                                <div class="pipeline-stage-heading"><strong>Offer</strong><span>0</span></div>
-                                <div class="pipeline-empty-state">No deals</div>
-                            </section>
-                            <section class="pipeline-stage">
-                                <div class="pipeline-stage-heading"><strong>Under Contract</strong><span>0</span></div>
-                                <div class="pipeline-empty-state">No deals</div>
-                            </section>
-                            <section class="pipeline-stage">
-                                <div class="pipeline-stage-heading"><strong>Closed Won</strong><span>0</span></div>
-                                <div class="pipeline-empty-state">No deals</div>
-                            </section>
-                            <section class="pipeline-stage">
-                                <div class="pipeline-stage-heading"><strong>Closed Lost</strong><span>0</span></div>
-                                <div class="pipeline-empty-state">No deals</div>
-                            </section>
+                        <div id="deal-board" class="deal-board"></div>
+                    </section>
+                    <section id="agents-view" class="view hidden">
+                        <div class="section-toolbar">
+                            <div>
+                                <h2>Find an agent</h2>
+                                <p>Browse registered Clearpath real estate agents and their contact details.</p>
+                            </div>
+                        </div>
+                        <div class="section-toolbar">
+                            <input id="agents-search" type="search" placeholder="Search agents by name or company" aria-label="Search agents">
+                        </div>
+                        <div id="agents-list" class="dashboard-grid"></div>
+                    </section>
+                    <section id="contacts-view" class="view hidden">
+                        <div class="section-toolbar">
+                            <div>
+                                <h2>Leads & clients</h2>
+                                <p>Create, search, edit and manage contacts.</p>
+                            </div>
+                            <button class="primary-button" data-add="contact">＋ Add contact</button>
+                        </div>
+                        <div class="panel table-panel">
+                            <div class="table-tools">
+                                <input id="contact-search" class="search-input" placeholder="⌕ Search contacts...">
+                                <span id="contact-total" class="muted"></span>
+                            </div>
+                            <div class="table-scroll">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>CONTACT</th>
+                                            <th>ROLE</th>
+                                            <th>EMAIL</th>
+                                            <th>PHONE</th>
+                                            <th>SOURCE</th>
+                                            <th>ACTIONS</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="contacts-table"></tbody>
+                                </table>
+                            </div>
                         </div>
                     </section>
-
+                    <section id="properties-view" class="view hidden">
+                        <div class="section-toolbar">
+                            <div>
+                                <h2>Property listings & profiles</h2>
+                                <p>All related property information in one place.</p>
+                            </div>
+                            <button class="primary-button" data-add="property">＋ Add property</button>
+                        </div>
+                        <div class="table-tools">
+                            <input id="property-search" class="search-input" placeholder="⌕ Search properties...">
+                            <select id="property-filter" class="search-input">
+                                <option value="">All statuses</option>
+                                <option>Available</option>
+                                <option>Pending</option>
+                                <option>Sold</option>
+                            </select>
+                        </div>
+                        <div id="property-grid" class="property-grid"></div>
+                    </section>
+                    <section id="tasks-view" class="view hidden">
+                        <div class="section-toolbar">
+                            <div>
+                                <h2>Task management</h2>
+                                <p>To-do items appear on your dashboard.</p>
+                            </div>
+                            <button class="primary-button" data-add="task">＋ Add task</button>
+                        </div>
+                        <div class="panel table-panel">
+                            <div class="table-scroll">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>TASK</th>
+                                            <th>RELATED DEAL</th>
+                                            <th>DUE DATE</th>
+                                            <th>PRIORITY</th>
+                                            <th>STATUS</th>
+                                            <th>ACTIONS</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tasks-table"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                    <section id="calendar-view" class="view hidden">
+                        <div class="section-toolbar">
+                            <div>
+                                <h2>Calendar & scheduler</h2>
+                                <p>Schedule date, location, description and attendee.</p>
+                            </div>
+                            <button class="primary-button" data-add="event">＋ Schedule event</button>
+                        </div>
+                        <div class="panel">
+                            <div class="panel-heading">
+                                <h2>Upcoming events & reminders</h2>
+                            </div>
+                            <div id="events-list" class="events-list"></div>
+                        </div>
+                    </section>
+                    <section id="revenue-view" class="view hidden">
+                        <div class="section-toolbar">
+                            <div>
+                                <h2>Revenue dashboard</h2>
+                                <p>Closed deals and revenue summary. Commission is an illustrative 3% estimate.</p>
+                            </div>
+                        </div>
+                        <div class="metric-grid">
+                            <article class="metric-card">
+                                <div>Closed deals</div>
+                                <div class="metric-value" id="rev-count">0</div>
+                            </article>
+                            <article class="metric-card">
+                                <div>Closed value</div>
+                                <div class="metric-value" id="rev-value">$0</div>
+                            </article>
+                            <article class="metric-card">
+                                <div>Active pipeline</div>
+                                <div class="metric-value" id="rev-active">$0</div>
+                            </article>
+                            <article class="metric-card">
+                                <div>Illustrative 3% commission</div>
+                                <div class="metric-value" id="rev-commission">$0</div>
+                            </article>
+                        </div>
+                        <div class="panel table-panel">
+                            <div class="panel-heading">
+                                <h2>Closed deals</h2>
+                            </div>
+                            <div class="table-scroll">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>DEAL</th>
+                                            <th>CLIENT</th>
+                                            <th>VALUE</th>
+                                            <th>STAGE</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="revenue-table"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                    <section id="messages-view" class="view hidden">
+                        <div class="section-toolbar">
+                            <div>
+                                <h2>Messenger</h2>
+                                <p>Send and receive messages between workspace accounts.</p>
+                            </div>
+                        </div>
+                        <div class="dashboard-grid">
+                            <div class="panel">
+                                <h2>Inbox & sent messages</h2>
+                                <div id="message-list" class="compact-list messenger-list"></div>
+                            </div>
+                            <div class="panel">
+                                <h2>Compose message</h2>
+                                <form id="message-form" class="form-fields">
+                                    <div class="field full">
+                                        <label>Recipient</label>
+                                        <select name="recipient_id" id="message-recipient" required=""></select>
+                                    </div>
+                                    <div class="field full">
+                                        <label>Subject</label>
+                                        <input name="subject" placeholder="Subject">
+                                    </div>
+                                    <div class="field full">
+                                        <label>Message</label>
+                                        <textarea name="body" required=""></textarea>
+                                    </div>
+                                    <div class="field full">
+                                        <button class="primary-button">Send message</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </section>
+                    <section id="documents-view" class="view hidden">
+                        <div class="section-toolbar">
+                            <div>
+                                <h2>Document management</h2>
+                                <p>Upload and download deal-related files.</p>
+                            </div>
+                        </div>
+                        <div class="dashboard-grid">
+                            <div class="panel">
+                                <h2>Upload document</h2>
+                                <form id="document-form" class="form-fields" enctype="multipart/form-data">
+                                    <div class="field full">
+                                        <label>File (max 12 MB)</label>
+                                        <input type="file" name="file" required="">
+                                    </div>
+                                    <div class="field full">
+                                        <label>Description</label>
+                                        <input name="description" placeholder="Purchase agreement, disclosure...">
+                                    </div>
+                                    <div class="field full">
+                                        <button class="primary-button">Upload</button>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="panel">
+                                <h2>Shared documents</h2>
+                                <div id="document-list" class="compact-list"></div>
+                            </div>
+                        </div>
+                        <div class="panel image-library-panel">
+                            <h2>Your image library</h2>
+                            <p>Only images uploaded by your signed-in account are shown and available for selection.</p>
+                            <div id="image-library-list" class="image-library-grid"></div>
+                        </div>
+                    </section>
+                    <section id="profile-view" class="view hidden">
+                        <div class="section-toolbar">
+                            <div>
+                                <h2>Profile & settings</h2>
+                                <p>Customize your profile and account information.</p>
+                            </div>
+                        </div>
+                        <div class="dashboard-grid">
+                            <div class="panel">
+                                <h2>Your profile</h2>
+                                <form id="profile-form" class="form-fields">
+                                    <div class="field full">
+                                        <label>Profile photo</label>
+                                        <div class="image-field">
+                                            <img id="profile-image-preview" class="image-preview profile-preview" alt="Profile preview">
+                                            <select id="profile-image-select" name="profile_image_id">
+                                                <option value="">No profile photo</option>
+                                            </select>
+                                            <input id="profile-image-upload" type="file" accept="image/*">
+                                            <small>Choose an image already in the shared image library or upload a new one.</small>
+                                        </div>
+                                    </div>
+                                    <div class="field full">
+                                        <label>Full name</label>
+                                        <input name="full_name" required="">
+                                    </div>
+                                    <div class="field full">
+                                        <label>Email</label>
+                                        <input name="email" type="email">
+                                    </div>
+                                    <div class="field full">
+                                        <label>Phone</label>
+                                        <input name="phone">
+                                    </div>
+                                    <div class="field full">
+                                        <label>Company / brokerage</label>
+                                        <input name="company">
+                                    </div>
+                                    <div class="field full">
+                                        <label>Bio / property inquiries</label>
+                                        <textarea name="bio"></textarea>
+                                    </div>
+                                    <div class="field full">
+                                        <button class="primary-button">Save profile</button>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="panel">
+                                <h2>Account security</h2>
+                                <form id="password-form" class="form-fields">
+                                    <div class="field full">
+                                        <label>Current password</label>
+                                        <input type="password" name="current_password" required="">
+                                    </div>
+                                    <div class="field full">
+                                        <label>New password (10+ characters)</label>
+                                        <input type="password" name="new_password" minlength="10" required="">
+                                    </div>
+                                    <div class="field full">
+                                        <button class="primary-button">Change password</button>
+                                    </div>
+                                </form>
+                                <p class="muted">Username:<strong id="profile-username"></strong>· Role:<strong id="profile-role"></strong></p>
+                            </div>
+                        </div>
+                    </section>
+                    <section id="admin-view" class="view hidden">
+                        <div class="section-toolbar">
+                            <div>
+                                <h2>Database overview</h2>
+                                <p>Central administrative view of all accounts and records stored in Clearpath CRM. This area is for oversight and account administration—not day-to-day agent or client workflows.</p>
+                            </div>
+                        </div>
+                        <div id="admin-database-summary" class="metric-grid admin-summary-grid"></div>
+                        <div class="panel admin-database-panel">
+                            <div class="panel-heading">
+                                <div><h2>Registered accounts</h2><p>All administrator, agent, and client accounts.</p></div>
+                            </div>
+                            <div id="admin-user-list" class="table-wrap"></div>
+                        </div>
+                        <div class="panel admin-database-panel">
+                            <h2>Manage accounts</h2>
+                            <p>Create a new agent or client account. Public registration remains available from the login screen.</p>
+                            <form id="user-form" class="form-fields admin-create-user-form">
+                                <div class="field"><label>Username</label><input name="username" required minlength="3"></div>
+                                <div class="field"><label>Full name</label><input name="full_name" required></div>
+                                <div class="field"><label>Email</label><input name="email" type="email"></div>
+                                <div class="field"><label>Temporary password (10+ characters)</label><input name="password" minlength="10" required></div>
+                                <div class="field"><label>Role</label><select name="role"><option value="agent">Agent</option><option value="client">Client</option></select></div>
+                                <div class="field admin-form-action"><button class="primary-button">Create account</button></div>
+                            </form>
+                        </div>
+                        <div id="admin-record-sections" class="admin-record-sections"></div>
+                    </section>
                     <footer>
                         <img class="footer-logo" src="app/static/images/clearpath-mark.png" alt="">
                         CLEARPATH CRM
-                        <span>Clear direction for every deal.</span>
+                        <span>Clear direction for every client relationship.</span>
                     </footer>
                 </section>
             </main>
         </div>
-
         <div class="modal-backdrop hidden" id="modal">
             <form class="modal-card" id="record-form">
                 <div class="modal-heading">
                     <div>
-                        <div class="eyebrow">DEAL PIPELINE</div>
-                        <h2 id="modal-title">Add deal</h2>
+                        <div class="eyebrow">WORKSPACE</div>
+                        <h2 id="modal-title">Add record</h2>
                     </div>
-                    <button type="button" class="close-button" id="close-modal" aria-label="Close">×</button>
+                    <button type="button" class="close-button" id="close-modal">×</button>
                 </div>
                 <div id="form-fields" class="form-fields"></div>
                 <div class="modal-actions">
                     <button type="button" class="secondary-button" id="cancel-modal">Cancel</button>
-                    <button class="primary-button" type="submit">Save deal</button>
+                    <button class="primary-button" type="submit">Save record</button>
                 </div>
             </form>
         </div>
-
         <div class="toast" id="toast"></div>
         <script src="app/static/js/app.js"></script>
     </body>
