@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in | Clearpath CRM</title>
+<link rel="icon" href="app/static/images/clearpath-mark.png">
+<link rel="stylesheet" href="app/static/css/styles.css">
+<style>
+    .login-body{background:radial-gradient(circle at 15% 15%,#353535 0,#171717 45%,#0c0c0c 100%)}
+    .login-card{border-top:4px solid #ff5426}.login-brand{display:block;padding:0 0 26px}
+    .login-logo{display:block;width:min(290px,100%);height:auto}
+    .login-card .eyebrow{color:#e9471b}.login-note{margin-top:22px}
+    .local-warning{margin-top:14px;padding:10px;border-radius:7px;background:#fff0e9;color:#8e341c;font-size:10px;line-height:1.5}
+    .login-tabs{display:flex;gap:10px;margin:0 0 18px}.login-tabs button{flex:1}
+    .login-form[hidden]{display:none}
+</style>
+</head>
+
+<body class="login-body"><main class="login-wrap">
+    <section class="login-card">
+        <a class="brand login-brand"><img class="login-logo" src="app/static/images/clearpath-logo.png" alt="Clearpath CRM"></a>
+        <div id="login-error" class="login-error" hidden></div>
+        <div class="login-tabs">
+            <button type="button" class="secondary-button" id="show-login">Sign in</button>
+            <button type="button" class="secondary-button" id="show-register">Create account</button>
+        </div>
+        <form id="login-form" class="login-form">
+            <label>Username<input name="username" autocomplete="username" required autofocus></label>
+            <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+            <button class="primary-button" type="submit">Sign in →</button>
+        </form>
+        <form id="register-form" class="login-form" hidden>
+            <label>Full name<input name="full_name" autocomplete="name" required></label>
+            <label>Email<input name="email" type="email" autocomplete="email"></label>
+            <label>Username<input name="username" autocomplete="username" minlength="3" maxlength="32" required></label>
+            <label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+            <label>Account type<select name="role" required><option value="client">Client</option><option value="agent">Agent</option></select></label>
+            <button class="primary-button" type="submit">Create account →</button>
+        </form>
+    </section>
+    <div class="login-footer">CLEARPATH CRM · LOCAL TEST BUILD</div></main>
+    <script>
+    const loginForm = document.getElementById("login-form");
+    const registerForm = document.getElementById("register-form");
+    const errorBox = document.getElementById("login-error");
+    const toggleForms = showRegister => {
+        loginForm.hidden = showRegister;
+        registerForm.hidden = !showRegister;
+        errorBox.hidden = true;
+    };
+    document.getElementById("show-login").addEventListener("click", () => toggleForms(false));
+    document.getElementById("show-register").addEventListener("click", () => toggleForms(true));
+
+    async function submitAccount(form, endpoint, successText) {
+        const button = form.querySelector('button[type="submit"]');
+        button.disabled = true;
+        errorBox.hidden = true;
+        try {
+            const payload = Object.fromEntries(new FormData(form).entries());
+            const response = await fetch(endpoint, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const result = await response.json();
+            if (!response.ok) throw new Error(result.error || "Unable to complete request.");
+            localStorage.setItem("clearpath.session", JSON.stringify({
+                username: result.user.username,
+                role: result.user.role,
+                full_name: result.user.full_name,
+                token: result.token
+            }));
+            location.href = "dashboard.html";
+        } catch (error) {
+            errorBox.textContent = error.message.includes("Failed to fetch")
+                ? "Cannot connect to Clearpath CRM. Start the local server and try again."
+                : error.message;
+            errorBox.hidden = false;
+        } finally {
+            button.disabled = false;
+            button.textContent = successText;
+        }
+    }
+    loginForm.addEventListener("submit", event => {
+        event.preventDefault();
+        submitAccount(loginForm, "/api/login", "Sign in →");
+    });
+    registerForm.addEventListener("submit", event => {
+        event.preventDefault();
+        submitAccount(registerForm, "/api/register", "Create account →");
+    });
+</script>
+</body>
+</html>
