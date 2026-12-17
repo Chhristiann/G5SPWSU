@@ -6,13 +6,21 @@
 <link rel="stylesheet" href="app/static/css/styles.css">
 <style>
     .login-body{background:radial-gradient(circle at 15% 15%,#353535 0,#171717 45%,#0c0c0c 100%)}
+<<<<<<< HEAD
     .login-card{border-top:4px solid #ff5426}.login-brand{display:block;padding:0 0 26px;text-align:center}
     .login-logo{display:block;width:min(290px,100%);height:auto;margin:0 auto}
+=======
+    .login-card{border-top:4px solid #ff5426}.login-brand{display:block;padding:0 0 26px}
+    .login-logo{display:block;width:min(290px,100%);height:auto}
+>>>>>>> origin/G5SPWSU-Phase3
     .login-card .eyebrow{color:#e9471b}.login-note{margin-top:22px}
     .local-warning{margin-top:14px;padding:10px;border-radius:7px;background:#fff0e9;color:#8e341c;font-size:10px;line-height:1.5}
     .login-tabs{display:flex;gap:10px;margin:0 0 18px}.login-tabs button{flex:1}
     .login-form[hidden]{display:none}
+<<<<<<< HEAD
     #show-admin[hidden]{display:none}
+=======
+>>>>>>> origin/G5SPWSU-Phase3
 </style>
 </head>
 
@@ -23,7 +31,10 @@
         <div class="login-tabs">
             <button type="button" class="secondary-button" id="show-login">Sign in</button>
             <button type="button" class="secondary-button" id="show-register">Create account</button>
+<<<<<<< HEAD
             <button type="button" class="secondary-button" id="show-admin" hidden>Create Administrator</button>
+=======
+>>>>>>> origin/G5SPWSU-Phase3
         </div>
         <form id="login-form" class="login-form">
             <label>Username<input name="username" autocomplete="username" required autofocus></label>
@@ -38,6 +49,7 @@
             <label>Account type<select name="role" required><option value="client">Client</option><option value="agent">Agent</option></select></label>
             <button class="primary-button" type="submit">Create account →</button>
         </form>
+<<<<<<< HEAD
         <form id="admin-form" class="login-form" hidden>
             <label>Full name<input name="full_name" autocomplete="name" required></label>
             <label>Email<input name="email" type="email" autocomplete="email"></label>
@@ -46,11 +58,14 @@
             <button class="primary-button" type="submit">Create administrator →</button>
             <p class="login-note">This one-time setup option disappears after the first administrator is created.</p>
         </form>
+=======
+>>>>>>> origin/G5SPWSU-Phase3
     </section>
     <div class="login-footer">CLEARPATH CRM · LOCAL TEST BUILD</div></main>
     <script>
     const loginForm = document.getElementById("login-form");
     const registerForm = document.getElementById("register-form");
+<<<<<<< HEAD
     const adminForm = document.getElementById("admin-form");
     const adminTab = document.getElementById("show-admin");
     const errorBox = document.getElementById("login-error");
@@ -67,6 +82,16 @@
     fetch("/api/setup-status").then(response => response.json()).then(status => {
         adminTab.hidden = !status.needsAdministrator;
     }).catch(() => { adminTab.hidden = true; });
+=======
+    const errorBox = document.getElementById("login-error");
+    const toggleForms = showRegister => {
+        loginForm.hidden = showRegister;
+        registerForm.hidden = !showRegister;
+        errorBox.hidden = true;
+    };
+    document.getElementById("show-login").addEventListener("click", () => toggleForms(false));
+    document.getElementById("show-register").addEventListener("click", () => toggleForms(true));
+>>>>>>> origin/G5SPWSU-Phase3
 
     async function submitAccount(form, endpoint, successText) {
         const button = form.querySelector('button[type="submit"]');
@@ -106,10 +131,13 @@
         event.preventDefault();
         submitAccount(registerForm, "/api/register", "Create account →");
     });
+<<<<<<< HEAD
     adminForm.addEventListener("submit", event => {
         event.preventDefault();
         submitAccount(adminForm, "/api/setup-admin", "Create administrator →");
     });
+=======
+>>>>>>> origin/G5SPWSU-Phase3
 </script>
 </body>
 </html>

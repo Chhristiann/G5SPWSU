@@ -3,7 +3,10 @@ data/
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+<<<<<<< HEAD
 .env
 credentials.txt
 credentials.json
 coverage/
+=======
+>>>>>>> origin/G5SPWSU-Phase3

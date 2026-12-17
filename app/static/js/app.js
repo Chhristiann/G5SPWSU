@@ -17,7 +17,11 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const money=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(Number(n)||0);
 const stamp=()=>new Date().toISOString().slice(0,16);
 const initials=s=>(s||"U").split(/\s+/).map(x=>x[0]).slice(0,2).join("").toUpperCase();
+<<<<<<< HEAD
 const stages=["Prospect","Viewing","Offer","Under Contract","Escalated","Closed Won","Closed Lost"];
+=======
+const stages=["Prospect","Viewing","Offer","Under Contract","Closed Won","Closed Lost"];
+>>>>>>> origin/G5SPWSU-Phase3
 const session=savedSession;
 if(!session){location.href="login.html";return;}
 activeUsername=session.username;
@@ -32,10 +36,13 @@ let data=bootstrap.state||{
     contacts:[], properties:[], deals:[], tasks:[], events:[],
     activity:[], messages:[], documents:[]
 };
+<<<<<<< HEAD
 const { MessageOriginator, MessageHistoryCaretaker, MessageSubject, MessageAlertObserver, canTransitionDeal } = window.ClearpathPatterns;
 const messageOriginator = new MessageOriginator(data.messages.filter(message => message.sender === me.username));
 const messageHistory = new MessageHistoryCaretaker(messageOriginator, 20);
 const messageSubject = new MessageSubject();
+=======
+>>>>>>> origin/G5SPWSU-Phase3
 let saveQueue=Promise.resolve();
 const persist=()=>{
     const snapshot=JSON.stringify(data);
@@ -130,16 +137,23 @@ function refreshMessageAlerts(notify=false){
             badge.textContent=unread.length>99?"99+":String(unread.length);
         }else badge?.remove();
     }
+<<<<<<< HEAD
     if(notify&&newIds.length)messageSubject.notify({type:"received",count:newIds.length});
+=======
+    if(notify&&newIds.length)toast(newIds.length===1?"You have a new message.":`You have ${newIds.length} new messages.`);
+>>>>>>> origin/G5SPWSU-Phase3
     knownUnread=ids;
 }
 let currentView="dashboard", editing=null, formType=null, lastDealId=null, undoStack=[],redoStack=[];
 const log=msg=>{if(me.role==="client")return;const nextId=Math.max(0,...data.activity.map(entry=>Number(entry.id)||0))+1;data.activity.unshift({id:nextId,message:msg,created_at:stamp(),owner_username:me.username});data.activity=data.activity.slice(0,50);persist();};
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2500);}
+<<<<<<< HEAD
 messageSubject.subscribe(new MessageAlertObserver(event => {
     if(event.type==="received") toast(event.count===1?"You have a new message.":`You have ${event.count} new messages.`);
     if(event.type==="sent") toast("Message sent. You can undo the send from the message list.");
 }));
+=======
+>>>>>>> origin/G5SPWSU-Phase3
 function currentUsers(){return users;}
 async function refreshMe(){const latest=await api("/api/bootstrap");users=latest.users||[];me=users.find(u=>u.username===session.username);if(!me){localStorage.removeItem(SESSION);location.href="login.html";}}
 function renderProfileAvatar(){
@@ -151,7 +165,11 @@ function init(){
     $("today-label").textContent=new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"}).toUpperCase();
     if(me.role==="admin"){
         document.querySelectorAll(".nav-item").forEach(item=>{
+<<<<<<< HEAD
             if(!["dashboard","messages"].includes(item.dataset.view)) item.classList.add("hidden");
+=======
+            if(item.dataset.view!=="dashboard") item.classList.add("hidden");
+>>>>>>> origin/G5SPWSU-Phase3
         });
         const overviewNav=document.querySelector('[data-view="dashboard"]');
         if(overviewNav) overviewNav.innerHTML="<span>▦</span>Admin overview";
@@ -259,7 +277,11 @@ async function saveRecord(e){e.preventDefault();const p=Object.fromEntries(new F
             const index=data.properties.findIndex(item=>Number(item.id)===propertyId);
             if(index<0)throw new Error("The property is no longer in the database. Refresh and try again.");
             data.properties[index]=result.property;
+<<<<<<< HEAD
             closeForm();render();toast("Property updated. The existing listing was changed.");
+=======
+            closeForm();render();toast("Property updated. The existing listing was changed; no copy was created.");
+>>>>>>> origin/G5SPWSU-Phase3
         }catch(error){toast(`Property update failed: ${error.message}`);}
         return;
     }
@@ -269,8 +291,13 @@ async function saveRecord(e){e.preventDefault();const p=Object.fromEntries(new F
     log(`${editing?"Updated":"Created"} ${formType}: ${p.title||p.name||p.address||"record"}`);try{await persist();closeForm();render();toast("Saved successfully.");}catch(error){toast(`Database save failed: ${error.message}`);}
 }
 function show(v){
+<<<<<<< HEAD
     if(me.role==="admin" && !["admin","messages"].includes(v)) v="admin";
     if(me.role==="client"&&!["properties","agents","messages","profile"].includes(v)) v="properties";
+=======
+    if(me.role==="admin") v="admin";
+    if(me.role==="client"&&!["properties","agents","messages"].includes(v)) v="properties";
+>>>>>>> origin/G5SPWSU-Phase3
     if(me.role==="agent"&&["agents","admin"].includes(v)) v="dashboard";
     currentView=v;document.querySelectorAll(".view").forEach(x=>x.classList.add("hidden"));$(v+"-view").classList.remove("hidden");document.querySelectorAll(".nav-item").forEach(x=>x.classList.toggle("active",x.dataset.view===v));
     const names={dashboard:"Overview",admin:"Admin overview",deals:"Deal pipeline",contacts:"Leads & clients",properties:"Properties",agents:"Find an agent",tasks:"Tasks",calendar:"Calendar",revenue:"Revenue dashboard",messages:"Messenger",documents:"Documents",profile:"Profile & settings"};
@@ -287,6 +314,7 @@ function loadMessages(){
     const recipientSelect=$("message-recipient");
     const selectedRecipient=recipientSelect.value;
     const recipients=users.filter(u=>u.username!==me.username);
+<<<<<<< HEAD
     const attachmentSelect=$("message-attachments");
     if(attachmentSelect){
         const selected=[...attachmentSelect.selectedOptions].map(option=>option.value);
@@ -303,6 +331,15 @@ function loadMessages(){
     $("message-list").innerHTML=messages.map(m=>`<div class="compact-item message-row ${m.recipient===me.username&&!m.read?"unread-message":""}"><div><strong>${esc(m.subject||"Message")} · ${esc(m.sender)} → ${esc(m.recipient)} ${m.recipient===me.username&&!m.read?'<span class="unread-label">NEW</span>':""}</strong><small>${esc(m.body)} · ${esc(m.sent_at)}${m.attachment_ids?.length?`<br>Photos: ${m.attachment_ids.map(id=>esc(imageById(id)?.name||`Image ${id}`)).join(", ")}`:""}</small>${m.sender===me.username&&latestSent&&String(m.id)===String(latestSent.id)?'<button type="button" class="row-action" data-undo-message>Undo send</button>':""}</div></div>`).join("")||'<div class="empty-state">Your inbox is empty. Messages you send or receive will appear here.</div>';
     const redo=$("redo-message-button");
     if(redo)redo.disabled=!messageHistory.canRedo;
+=======
+    recipientSelect.innerHTML=recipients.map(u=>`<option value="${esc(u.username)}">${esc(u.full_name)} (${esc(u.role)})</option>`).join("");
+    recipientSelect.disabled=recipients.length===0;
+    if(recipients.some(u=>u.username===selectedRecipient))recipientSelect.value=selectedRecipient;
+    const sendButton=$("message-form").querySelector("button");
+    if(sendButton)sendButton.disabled=recipients.length===0;
+    const messages=data.messages.filter(m=>m.sender===me.username||m.recipient===me.username).slice().sort((a,b)=>String(b.sent_at||"").localeCompare(String(a.sent_at||""))||Number(b.id)-Number(a.id));
+    $("message-list").innerHTML=messages.map(m=>`<div class="compact-item message-row ${m.recipient===me.username&&!m.read?"unread-message":""}"><div><strong>${esc(m.subject||"Message")} · ${esc(m.sender)} → ${esc(m.recipient)} ${m.recipient===me.username&&!m.read?'<span class="unread-label">NEW</span>':""}</strong><small>${esc(m.body)} · ${esc(m.sent_at)}</small></div></div>`).join("")||'<div class="empty-state">Your inbox is empty. Messages you send or receive will appear here.</div>';
+>>>>>>> origin/G5SPWSU-Phase3
 }
 function loadDocuments(){$("document-list").innerHTML=data.documents.map(d=>`<div class="compact-item"><div><strong>${esc(d.filename)}</strong><small>${esc(d.description)} · uploaded by ${esc(d.owner)}<br><a href="${d.dataUrl}" download="${esc(d.filename)}">Download</a></small></div><button class="row-action" data-doc-del="${d.id}">Delete</button></div>`).join("")||'<div class="empty-state">No documents uploaded.</div>';}
 function adminTable(title, description, rows, columns, collection){
@@ -311,11 +348,14 @@ function adminTable(title, description, rows, columns, collection){
 }
 function renderAdminOverview(){
     if(me.role!=="admin")return;
+<<<<<<< HEAD
     const alertHost=$("admin-alerts");
     if(alertHost){
         const escalations=data.messages.filter(message=>message.recipient===me.username&&message.subject==="Deal escalated"&&!message.read);
         alertHost.innerHTML=escalations.length?`<section class="panel"><h2>Administrator alerts (${escalations.length})</h2>${escalations.map(message=>`<p><strong>${esc(message.subject)}</strong> — ${esc(message.body)} <small>${esc(message.sent_at)}</small></p>`).join("")}</section>`:"";
     }
+=======
+>>>>>>> origin/G5SPWSU-Phase3
     const collections=[
         ["Accounts",users], ["Properties",data.properties], ["Deals",data.deals],
         ["Tasks records",data.tasks], ["Calendar events",data.events], ["Messages",data.messages],
@@ -329,7 +369,11 @@ function renderAdminOverview(){
     sections.push(adminTable("Deal records","Stored deal information for administrative visibility.",data.deals,[["id","ID"],["title","Deal"],["client","Client"],["property_address","Property"],["value","Value",v=>money(v)],["stage","Stage"],["owner_username","Agent"]],"deals"));
     sections.push(adminTable("Task records","Task data is displayed as database records only; no task workflow is provided in the admin area.",data.tasks,[["id","ID"],["title","Task"],["related_to","Related record"],["due_date","Due date"],["priority","Priority"],["status","Status"],["owner_username","Owner"]],"tasks"));
     sections.push(adminTable("Calendar event records","Scheduled event data stored in the database.",data.events,[["id","ID"],["title","Event"],["event_date","Date"],["location","Location"],["attendee","Attendee"],["owner_username","Owner"]],"events"));
+<<<<<<< HEAD
     sections.push(adminTable("Message log","All messages across accounts are retained here for administrator overview and audit visibility. Messenger only displays messages addressed to the administrator.",data.messages,[["id","ID"],["sender","From"],["recipient","To"],["subject","Subject"],["body","Message"],["sent_at","Sent"]],"messages"));
+=======
+    sections.push(adminTable("Messages","Message metadata and content stored in the database.",data.messages,[["id","ID"],["sender","From"],["recipient","To"],["subject","Subject"],["body","Message"],["sent_at","Sent"]],"messages"));
+>>>>>>> origin/G5SPWSU-Phase3
     sections.push(adminTable("Documents","Stored document records (file contents are retained in the database).",data.documents,[["id","ID"],["filename","File name"],["description","Description"],["owner","Uploaded by"],["uploaded_at","Uploaded"]],"documents"));
     sections.push(adminTable("Activity log","Recorded actions and system activity.",data.activity,[["id","ID"],["message","Activity"],["created_at","Date"]],"activity"));
     $("admin-record-sections").innerHTML=sections.join("");
@@ -355,6 +399,7 @@ document.addEventListener("change",e=>{
             const role=fields.querySelector('[name="role"]');if(role)role.value="Client";
         }
     }
+<<<<<<< HEAD
     if(e.target.matches("[data-stage]")){const d=data.deals.find(x=>x.id==e.target.dataset.stage);if(!d)return;const next=e.target.value;if(!canTransitionDeal(d.stage,next,me.role)){toast(`That transition is not allowed: ${d.stage} → ${next}.`);render();return;}undoStack.push({...d});redoStack=[];lastDealId=d.id;d.stage=next;d.updated_at=stamp();log(`Moved ${d.title} to ${d.stage}`);if(next==="Escalated"){users.filter(u=>u.role==="admin").forEach(admin=>data.messages.unshift({id:Date.now()+Math.floor(Math.random()*100000),sender:me.username,recipient:admin.username,subject:"Deal escalated",body:`${d.title} was escalated and requires administrator review.`,sent_at:stamp(),read:false}));}persist();render();toast("Deal stage updated.");}
     if(e.target.matches("[data-task-status]")){const t=data.tasks.find(x=>x.id==e.target.dataset.taskStatus);if(t){t.status=e.target.value;persist();render();}}
 });
@@ -381,6 +426,11 @@ $("redo-message-button").onclick=async()=>{
     try{await persist();loadMessages();refreshMessageAlerts(false);toast("Message send restored.");}
     catch(error){toast(`Redo failed: ${error.message}`);}
 };
+=======
+    if(e.target.matches("[data-stage]")){const d=data.deals.find(x=>x.id==e.target.dataset.stage);if(!d)return;undoStack.push({...d});redoStack=[];lastDealId=d.id;d.stage=e.target.value;d.updated_at=stamp();log(`Moved ${d.title} to ${d.stage}`);persist();render();toast("Deal stage updated.");}
+    if(e.target.matches("[data-task-status]")){const t=data.tasks.find(x=>x.id==e.target.dataset.taskStatus);if(t){t.status=e.target.value;persist();render();}}
+});
+>>>>>>> origin/G5SPWSU-Phase3
 $("record-form").addEventListener("submit",saveRecord);$("close-modal").onclick=closeForm;$("cancel-modal").onclick=closeForm;
 $("contact-search").oninput=renderContacts;$("property-search").oninput=renderProperties;$("property-filter").onchange=renderProperties;$("agents-search").oninput=renderAgents;
 $("undo-btn").onclick=()=>{if(!undoStack.length)return toast("Nothing to undo.");const old=undoStack.pop(),d=data.deals.find(x=>x.id===old.id);if(!d)return;redoStack.push({...d});Object.assign(d,old);persist();render();toast("Last deal change undone.");};
@@ -421,6 +471,7 @@ document.addEventListener("click",async e=>{
     }
 });
 $("user-form").onsubmit=async e=>{e.preventDefault();if(me.role!=="admin")return toast("Admin account required.");const p=Object.fromEntries(new FormData(e.target));try{const result=await api("/api/users",{method:"POST",body:JSON.stringify(p)});users.push(result.user);e.target.reset();renderAdminOverview();toast("User account saved to SQLite.");}catch(error){toast(error.message);}};
+<<<<<<< HEAD
 $("message-form").onsubmit=async e=>{
     e.preventDefault();
     const p=Object.fromEntries(new FormData(e.target));
@@ -435,6 +486,9 @@ $("message-form").onsubmit=async e=>{
     try{await persist();e.target.reset();loadMessages();refreshMessageAlerts(false);messageSubject.notify({type:"sent",message});}
     catch(error){data.messages=data.messages.filter(item=>String(item.id)!==String(message.id));messageOriginator.state=outgoing;toast(`Message could not be sent: ${error.message}`);}
 };
+=======
+$("message-form").onsubmit=async e=>{e.preventDefault();const p=Object.fromEntries(new FormData(e.target));if(!p.recipient_id)return toast("No recipient is available yet.");data.messages.unshift({id:Date.now(),sender:me.username,recipient:p.recipient_id,subject:p.subject,body:p.body,sent_at:stamp(),read:false});try{await persist();e.target.reset();loadMessages();refreshMessageAlerts(false);toast("Message sent.");}catch(error){toast(`Message could not be sent: ${error.message}`);}};
+>>>>>>> origin/G5SPWSU-Phase3
 $("document-form").onsubmit=e=>{e.preventDefault();const file=e.target.elements.file.files[0];if(!file)return;if(file.size>12*1024*1024)return toast("File exceeds 12 MB.");const reader=new FileReader();reader.onload=()=>{data.documents.unshift({id:Date.now(),owner:me.full_name,filename:file.name,description:e.target.elements.description.value,dataUrl:reader.result});try{persist();e.target.reset();loadDocuments();toast("Document saved to the local SQL database.");}catch(err){toast("Browser storage is full. Try a smaller file.");}};reader.readAsDataURL(file);};
 $("message-alert-button").onclick=()=>show("messages");
 $("profile-image-select").onchange=updateProfilePreview;
