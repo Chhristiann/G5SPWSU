@@ -3,10 +3,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { DatabaseSync } = require("node:sqlite");
-<<<<<<< HEAD
 const { canTransitionDeal } = require("./app/static/js/design-patterns.js");
-=======
->>>>>>> origin/G5SPWSU-Phase3
 
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 3000);
@@ -159,7 +156,6 @@ function getImages() {
     `).all();
 }
 
-<<<<<<< HEAD
 function hasAdministrator() {
     return db.prepare("SELECT profile_json FROM users").all().some(row => {
         try { return JSON.parse(row.profile_json).role === "admin"; }
@@ -182,43 +178,6 @@ function validateNewAdministrator(body) {
     }
     return { username, password, fullName, email, role: "admin" };
 }
-=======
-function seedUsers() {
-    if (db.prepare("SELECT COUNT(*) AS count FROM users").get().count > 0) return;
-
-    const file = path.join(ROOT, "credentials.json");
-    if (!fs.existsSync(file)) return;
-
-    const starterUsers = JSON.parse(fs.readFileSync(file, "utf8"));
-    const insert = db.prepare(`
-        INSERT INTO users (username, salt, password_hash, profile_json)
-        VALUES (?, ?, ?, ?)
-    `);
-
-    db.exec("BEGIN");
-    try {
-        for (const user of starterUsers) {
-            const { salt, passwordHash } = hashPassword(user.password);
-            const profile = {
-                id: user.id,
-                role: user.role,
-                full_name: user.full_name,
-                email: user.email || "",
-                phone: "",
-                company: "",
-                bio: "",
-                profile_image_id: null
-            };
-            insert.run(user.username, salt, passwordHash, JSON.stringify(profile));
-        }
-        db.exec("COMMIT");
-    } catch (error) {
-        db.exec("ROLLBACK");
-        throw error;
-    }
-}
-seedUsers();
->>>>>>> origin/G5SPWSU-Phase3
 
 // Attribute pre-existing sample CRM records to the original starter agent.
 for (const table of ["contacts", "deals", "tasks", "events", "activity", "documents"]) {
@@ -364,7 +323,6 @@ const server = http.createServer(async (req, res) => {
 
     try {
         if (pathname.startsWith("/api/")) {
-<<<<<<< HEAD
             if (req.method === "GET" && pathname === "/api/setup-status") {
                 return sendJson(res, 200, { needsAdministrator: !hasAdministrator() });
             }
@@ -380,8 +338,6 @@ const server = http.createServer(async (req, res) => {
                 return sendJson(res, 201, { user: created, token: createSession(created.username) });
             }
 
-=======
->>>>>>> origin/G5SPWSU-Phase3
             if (req.method === "POST" && pathname === "/api/register") {
                 const body = await readJson(req);
                 const account = validateNewAccount(body);
@@ -513,7 +469,6 @@ const server = http.createServer(async (req, res) => {
 
             if (req.method === "PUT" && pathname === "/api/state") {
                 const body = await readJson(req);
-<<<<<<< HEAD
                 for (const deal of (body.deals || [])) {
                     const stored = db.prepare("SELECT payload FROM deals WHERE id = ?").get(Number(deal.id));
                     if (!stored) continue;
@@ -526,8 +481,6 @@ const server = http.createServer(async (req, res) => {
                         return sendJson(res, 403, { error: message });
                     }
                 }
-=======
->>>>>>> origin/G5SPWSU-Phase3
                 if (user.role === "client") {
                     const forbidden = ["contacts", "deals", "tasks", "events", "activity", "documents"];
                     if (forbidden.some(name => Array.isArray(body[name]) && body[name].length)) {

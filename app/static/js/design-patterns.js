@@ -57,6 +57,35 @@ class MessageHistoryCaretaker {
     get canRedo() { return this.#redo.length > 0; }
 }
 
+/** Export strategy contract. Concrete strategies decide how CRM data is serialized. */
+class ExportStrategy {
+    export(_data) {
+        throw new Error("An export strategy must implement export(data).");
+    }
+}
+
+/** JSON export strategy for administrator data exports. */
+class JsonExportStrategy extends ExportStrategy {
+    export(data) {
+        if (data === null || typeof data !== "object" || Array.isArray(data)) {
+            throw new TypeError("JSON export data must be an object.");
+        }
+        return JSON.stringify(data, null, 2);
+    }
+}
+
+/** Context that delegates serialization to the selected export strategy. */
+class ExportContext {
+    constructor(strategy) { this.setStrategy(strategy); }
+    setStrategy(strategy) {
+        if (!strategy || typeof strategy.export !== "function") {
+            throw new TypeError("A valid export strategy is required.");
+        }
+        this.strategy = strategy;
+    }
+    export(data) { return this.strategy.export(data); }
+}
+
 /** Observer subject for message events. */
 class MessageSubject {
     #observers = new Set();
@@ -95,9 +124,11 @@ function canTransitionDeal(from, to, role) {
 
 if (typeof module !== "undefined" && module.exports) {
     module.exports = { MessageMemento, MessageOriginator, MessageHistoryCaretaker,
-        MessageSubject, MessageAlertObserver, canTransitionDeal, dealStages };
+        MessageSubject, MessageAlertObserver, ExportStrategy, JsonExportStrategy, ExportContext,
+        canTransitionDeal, dealStages };
 } else {
     window.ClearpathPatterns = { MessageMemento, MessageOriginator, MessageHistoryCaretaker,
-        MessageSubject, MessageAlertObserver, canTransitionDeal, dealStages };
+        MessageSubject, MessageAlertObserver, ExportStrategy, JsonExportStrategy, ExportContext,
+        canTransitionDeal, dealStages };
 }
 })();

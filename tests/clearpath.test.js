@@ -41,7 +41,6 @@ function payloadRow(table, id) {
 before(async () => {
     sandbox = fs.mkdtempSync(path.join(os.tmpdir(), "clearpath-tests-"));
     fs.mkdirSync(path.join(sandbox, "data"), { recursive: true });
-<<<<<<< HEAD
     for (const file of ["server.js"]) {
         fs.copyFileSync(path.join(sourceRoot, file), path.join(sandbox, file));
     }
@@ -50,25 +49,13 @@ before(async () => {
         fs.copyFileSync(path.join(sourceRoot, "app", "static", "js", file),
             path.join(sandbox, "app", "static", "js", file));
     }
-=======
-    for (const file of ["server.js", "credentials.json"]) {
-        fs.copyFileSync(path.join(sourceRoot, file), path.join(sandbox, file));
-    }
-    fs.mkdirSync(path.join(sandbox, "app", "static", "js"), { recursive: true });
-    fs.copyFileSync(path.join(sourceRoot, "app", "static", "js", "app.js"),
-        path.join(sandbox, "app", "static", "js", "app.js"));
->>>>>>> origin/G5SPWSU-Phase3
     const portServer = require("node:net").createServer();
     await new Promise(resolve => portServer.listen(0, "127.0.0.1", resolve));
     const port = portServer.address().port;
     await new Promise(resolve => portServer.close(resolve));
     baseUrl = `http://127.0.0.1:${port}`;
     server = spawn(process.execPath, [path.join(sandbox, "server.js")], {
-<<<<<<< HEAD
         cwd: sandbox, env: { ...process.env, PORT: String(port), CLEARPATH_ADMIN_USERNAME: "admin", CLEARPATH_ADMIN_PASSWORD: "Admin@123456" },
-=======
-        cwd: sandbox, env: { ...process.env, PORT: String(port) },
->>>>>>> origin/G5SPWSU-Phase3
         stdio: ["ignore", "pipe", "pipe"]
     });
     let stderr = "";
@@ -78,7 +65,6 @@ before(async () => {
         throw new Error(`${error.message}\n${stderr}`);
     });
     db = new DatabaseSync(path.join(sandbox, "data", "clearpathcrm.sqlite"));
-<<<<<<< HEAD
     assert.equal((await api("/api/setup-status")).data.needsAdministrator, true);
     const setup = await api("/api/setup-admin", { method: "POST", body: {
         username: "admin", password: "Admin@123456", full_name: "Test Administrator",
@@ -86,11 +72,6 @@ before(async () => {
     }});
     assert.equal(setup.status, 201);
     adminToken = setup.data.token;
-=======
-    const admin = await api("/api/login", { method: "POST", body: { username: "admin", password: "Admin@12345" } });
-    assert.equal(admin.status, 200);
-    adminToken = admin.data.token;
->>>>>>> origin/G5SPWSU-Phase3
     const client = await api("/api/register", { method: "POST", body: {
         username: "testclient", password: "ClientPass123", full_name: "Test Client",
         email: "client@example.test", role: "client"
@@ -111,7 +92,6 @@ after(() => {
     if (sandbox) fs.rmSync(sandbox, { recursive: true, force: true });
 });
 
-<<<<<<< HEAD
 // FIRST ADMINISTRATOR SETUP
 test("SETUP 1: fresh database allows first administrator creation", async () => {
     assert.equal((await api("/api/setup-status")).data.needsAdministrator, false);
@@ -132,11 +112,6 @@ test("SETUP 3: ordinary registration cannot create an administrator", async () =
 // USER AUTHENTICATION (6 tests)
 test("AUTH 1: administrator can sign in", async () => {
     assert.equal((await api("/api/login", { method: "POST", body: { username: "admin", password: "Admin@123456" } })).status, 200);
-=======
-// USER AUTHENTICATION (6 tests)
-test("AUTH 1: administrator can sign in", async () => {
-    assert.equal((await api("/api/login", { method: "POST", body: { username: "admin", password: "Admin@12345" } })).status, 200);
->>>>>>> origin/G5SPWSU-Phase3
 });
 test("AUTH 2: client can sign in", async () => {
     assert.equal((await api("/api/login", { method: "POST", body: { username: "testclient", password: "ClientPass123" } })).status, 200);
@@ -235,11 +210,10 @@ test("DB 6: application initialization marker is persisted", () => {
     assert.equal(db.prepare("SELECT value FROM app_meta WHERE key = 'initialized'").get().value, "true");
 });
 
-<<<<<<< HEAD
 // DESIGN PATTERNS: behavioral tests
 const {
     MessageOriginator, MessageHistoryCaretaker, MessageSubject,
-    MessageAlertObserver, canTransitionDeal
+    MessageAlertObserver, ExportStrategy, JsonExportStrategy, ExportContext, canTransitionDeal
 } = require("../app/static/js/design-patterns.js");
 
 test("PATTERN MEMENTO: undo restores the exact message state", () => {
@@ -271,6 +245,34 @@ test("PATTERN OBSERVER: subscribers receive events and can unsubscribe", () => {
     subject.notify({ type: "received", count: 2 });
     unsubscribe(); subject.notify({ type: "received", count: 5 });
     assert.equal(received, 2);
+});
+test("CR-2: JSON export strategy serializes all CRM collections and safe user fields", () => {
+    const exportData = {
+        application: "Clearpath CRM",
+        exportVersion: 1,
+        format: "json",
+        exportedAt: "2026-12-17T12:00:00.000Z",
+        records: {
+            contacts: [{ id: 1, name: "Jordan Lee" }],
+            properties: [{ id: 2, address: "10 Main St" }],
+            deals: [{ id: 3, title: "Sample deal" }],
+            tasks: [], events: [], activity: [], messages: [], documents: []
+        },
+        users: [{ username: "agent1", role: "agent", full_name: "Agent One", email: "agent@example.test" }]
+    };
+    const exporter = new ExportContext(new JsonExportStrategy());
+    const json = exporter.export(exportData);
+    const parsed = JSON.parse(json);
+    assert.deepEqual(parsed, exportData);
+    assert.equal(parsed.records.contacts[0].name, "Jordan Lee");
+    assert.equal(parsed.records.deals[0].title, "Sample deal");
+    assert.equal(Object.hasOwn(parsed.users[0], "password_hash"), false);
+});
+test("CR-2: export context can switch strategies and rejects invalid strategies", () => {
+    const exporter = new ExportContext(new JsonExportStrategy());
+    assert.throws(() => exporter.setStrategy({}), /valid export strategy/);
+    assert.throws(() => new JsonExportStrategy().export([]), /must be an object/);
+    assert.throws(() => new ExportStrategy().export({}), /must implement export/);
 });
 test("PATTERN STATE: allowed and disallowed deal transitions are enforced", () => {
     assert.equal(canTransitionDeal("Prospect", "Viewing", "agent"), true);
@@ -339,27 +341,6 @@ test("CR-1: administrator can resolve an escalated deal", async () => {
     const allowed = await api("/api/state", { method: "PUT", token: adminToken, body: changed });
     assert.equal(allowed.status, 200);
     assert.equal(JSON.parse(payloadRow("deals", id).payload).stage, "Closed Won");
-=======
-// DESIGN PATTERNS (6 tests)
-const appSource = fs.readFileSync(path.join(sourceRoot, "app", "static", "js", "app.js"), "utf8");
-test("PATTERN 1: Memento pattern has undo snapshot history", () => {
-    assert.match(appSource, /history|undoStack|snapshots/i);
-});
-test("PATTERN 2: Memento pattern exposes undo behavior", () => {
-    assert.match(appSource, /\$\("undo-btn"\)\.onclick/);
-});
-test("PATTERN 3: Memento pattern exposes redo behavior", () => {
-    assert.match(appSource, /\$\("redo-btn"\)\.onclick/);
-});
-test("PATTERN 4: Observer pattern polls or refreshes server state", () => {
-    assert.match(appSource, /setInterval|poll|refresh/i);
-});
-test("PATTERN 5: Observer pattern listens for message updates", () => {
-    assert.match(appSource, /messages|unread/i);
-});
-test("PATTERN 6: State pattern represents deal stages", () => {
-    assert.match(appSource, /Prospect|Viewing|Offer|Under Contract|Closed Won|Closed Lost/);
->>>>>>> origin/G5SPWSU-Phase3
 });
 
 // INPUT VALIDATION / ERROR HANDLING (6 tests)
