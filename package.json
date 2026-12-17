@@ -1,0 +1,16 @@
+{
+  "name": "clearpath-crm-local",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Clearpath CRM local application with Node.js and SQLite",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js && node --check app/static/js/app.js && node --check app/static/js/design-patterns.js",
+    "test": "node --test tests/clearpath.test.js",
+    "coverage": "node --test --experimental-test-coverage tests/clearpath.test.js"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}
