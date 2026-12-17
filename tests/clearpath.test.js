@@ -216,6 +216,28 @@ const {
     MessageAlertObserver, ExportStrategy, JsonExportStrategy, ExportContext, canTransitionDeal
 } = require("../app/static/js/design-patterns.js");
 
+test("CR-3: property photo list is persisted in the existing SQLite record", async () => {
+    const id = 99131;
+    const property = { id, address: "Photo List Test", city: "Detroit", price: 100, beds: 1, baths: 1, property_type: "House", status: "Available", image_id: null, photo_ids: [21, 22], owner_username: "testagent" };
+    db.prepare("INSERT OR REPLACE INTO properties (id,address,city,price,beds,baths,property_type,status,image_id,payload) VALUES (?,?,?,?,?,?,?,?,?,?)")
+      .run(id, property.address, property.city, property.price, property.beds, property.baths, property.property_type, property.status, null, JSON.stringify(property));
+    const updated = await api(`/api/properties/${id}`, { method: "PUT", token: agentToken, body: { ...property, photo_ids: [21, 22, 23] } });
+    assert.equal(updated.status, 200);
+    assert.deepEqual(updated.data.property.photo_ids, [21, 22, 23]);
+    assert.deepEqual(JSON.parse(payloadRow("properties", id).payload).photo_ids, [21, 22, 23]);
+});
+
+test("CR-3 Memento: undo restores the exact property photo list and redo reapplies it", () => {
+    const { PhotoListOriginator, PhotoListHistoryCaretaker } = require("../app/static/js/design-patterns.js");
+    const originator = new PhotoListOriginator([11, 12]);
+    const caretaker = new PhotoListHistoryCaretaker(originator);
+    caretaker.checkpoint(); originator.state = [11, 12, 13];
+    assert.equal(caretaker.undo(), true);
+    assert.deepEqual(originator.state, [11, 12]);
+    assert.equal(caretaker.redo(), true);
+    assert.deepEqual(originator.state, [11, 12, 13]);
+});
+
 test("PATTERN MEMENTO: undo restores the exact message state", () => {
     const originator = new MessageOriginator([{ id: 1, body: "first", attachments: ["a.jpg"] }]);
     const caretaker = new MessageHistoryCaretaker(originator);

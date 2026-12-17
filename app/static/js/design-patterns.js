@@ -86,6 +86,34 @@ class ExportContext {
     export(data) { return this.strategy.export(data); }
 }
 
+
+/** Immutable photo-list snapshot for a property record (CR-3). */
+class PhotoListMemento {
+    #photoIds;
+    constructor(photoIds) { this.#photoIds = structuredClone(photoIds || []); Object.freeze(this); }
+    restore() { return structuredClone(this.#photoIds); }
+}
+class PhotoListOriginator {
+    #photoIds;
+    constructor(photoIds = []) { this.#photoIds = structuredClone(photoIds); }
+    get state() { return structuredClone(this.#photoIds); }
+    set state(photoIds) { this.#photoIds = structuredClone(photoIds || []); }
+    save() { return new PhotoListMemento(this.#photoIds); }
+    restore(memento) {
+        if (!(memento instanceof PhotoListMemento)) throw new TypeError("Invalid photo-list memento.");
+        this.#photoIds = memento.restore();
+    }
+}
+class PhotoListHistoryCaretaker {
+    #originator; #undo = []; #redo = []; #limit;
+    constructor(originator, limit = 20) { this.#originator = originator; this.#limit = Math.max(1, Number(limit) || 20); }
+    checkpoint() { this.#undo.push(this.#originator.save()); this.#undo = this.#undo.slice(-this.#limit); this.#redo = []; }
+    undo() { if (!this.#undo.length) return false; this.#redo.push(this.#originator.save()); this.#originator.restore(this.#undo.pop()); return true; }
+    redo() { if (!this.#redo.length) return false; this.#undo.push(this.#originator.save()); this.#originator.restore(this.#redo.pop()); return true; }
+    get canUndo() { return this.#undo.length > 0; }
+    get canRedo() { return this.#redo.length > 0; }
+}
+
 /** Observer subject for message events. */
 class MessageSubject {
     #observers = new Set();
@@ -123,11 +151,11 @@ function canTransitionDeal(from, to, role) {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-    module.exports = { MessageMemento, MessageOriginator, MessageHistoryCaretaker,
+    module.exports = { PhotoListMemento, PhotoListOriginator, PhotoListHistoryCaretaker, MessageMemento, MessageOriginator, MessageHistoryCaretaker,
         MessageSubject, MessageAlertObserver, ExportStrategy, JsonExportStrategy, ExportContext,
         canTransitionDeal, dealStages };
 } else {
-    window.ClearpathPatterns = { MessageMemento, MessageOriginator, MessageHistoryCaretaker,
+    window.ClearpathPatterns = { PhotoListMemento, PhotoListOriginator, PhotoListHistoryCaretaker, MessageMemento, MessageOriginator, MessageHistoryCaretaker,
         MessageSubject, MessageAlertObserver, ExportStrategy, JsonExportStrategy, ExportContext,
         canTransitionDeal, dealStages };
 }

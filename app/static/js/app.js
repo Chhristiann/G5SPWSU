@@ -32,10 +32,13 @@ let data=bootstrap.state||{
     contacts:[], properties:[], deals:[], tasks:[], events:[],
     activity:[], messages:[], documents:[]
 };
-const { MessageOriginator, MessageHistoryCaretaker, MessageSubject, MessageAlertObserver, canTransitionDeal } = window.ClearpathPatterns;
+const { PhotoListOriginator, PhotoListHistoryCaretaker, MessageOriginator, MessageHistoryCaretaker, MessageSubject, MessageAlertObserver, canTransitionDeal } = window.ClearpathPatterns;
 const messageOriginator = new MessageOriginator(data.messages.filter(message => message.sender === me.username));
 const messageHistory = new MessageHistoryCaretaker(messageOriginator, 20);
 const messageSubject = new MessageSubject();
+let photoListOriginator = new PhotoListOriginator([]);
+let photoListHistory = new PhotoListHistoryCaretaker(photoListOriginator, 20);
+let lastPhotoSelection = [];
 let saveQueue=Promise.resolve();
 const persist=()=>{
     const snapshot=JSON.stringify(data);
@@ -217,7 +220,7 @@ function renderProperties(){
     const expanded=new Set([...host.querySelectorAll("details.seller-details[open]")].map(el=>el.dataset.propertyId));
     const q=($("property-search").value||"").toLowerCase(),status=$("property-filter").value||"";
     const rows=data.properties.filter(p=>(p.address+p.city+p.property_type).toLowerCase().includes(q)&&(!status||p.status===status));
-    host.innerHTML=rows.map(p=>{const seller=users.find(u=>u.username===p.owner_username);return `<article class="property-card"><div class="property-visual">${imageById(p.image_id)?`<img src="${imageById(p.image_id).dataUrl}" alt="${esc(p.address)}">`:"⌂"}</div><div class="property-info"><span class="tag ${p.status==="Available"?"green-tag":"amber-tag"}">${esc(p.status)}</span><h3 style="margin-top:10px">${esc(p.address)}</h3><p>${esc(p.city)}</p><div class="property-price">${money(p.price)}</div><div class="property-meta"><span>${p.beds} beds · ${p.baths} baths</span><span>${esc(p.property_type)}</span></div><details class="seller-details" data-property-id="${esc(String(p.id))}" ${expanded.has(String(p.id))?"open":""}><summary>View seller information</summary><div class="user-mini">${seller?profileAvatar(seller):`<div class="avatar">U</div>`}<div><strong>${esc(seller?.full_name||"Listing owner")}</strong><small>${esc(seller?.role||"Property owner")}</small>${seller?.email?`<a href="mailto:${esc(seller.email)}">${esc(seller.email)}</a>`:""}${seller?.phone?`<a href="tel:${esc(seller.phone)}">${esc(seller.phone)}</a>`:""}</div></div></details><div style="margin-top:13px">${me.role==="admin"||p.owner_username===me.username?`<button class="text-button" data-edit="property" data-id="${p.id}">Edit profile</button> <button class="text-button" data-del="properties" data-id="${p.id}">Delete</button>`:""}</div></div></article>`;}).join("")||'<div class="empty-state">No matching properties.</div>';
+    host.innerHTML=rows.map(p=>{const seller=users.find(u=>u.username===p.owner_username);return `<article class="property-card"><div class="property-visual">${(p.photo_ids?.length?p.photo_ids:(p.image_id?[p.image_id]:[])).map(id=>imageById(id)).filter(Boolean).map((image,index)=>`<img src="${image.dataUrl}" alt="${esc(p.address)} photo ${index+1}">`).join("")||"⌂"}</div><div class="property-info"><span class="tag ${p.status==="Available"?"green-tag":"amber-tag"}">${esc(p.status)}</span><h3 style="margin-top:10px">${esc(p.address)}</h3><p>${esc(p.city)}</p><div class="property-price">${money(p.price)}</div><div class="property-meta"><span>${p.beds} beds · ${p.baths} baths</span><span>${esc(p.property_type)}</span></div><details class="seller-details" data-property-id="${esc(String(p.id))}" ${expanded.has(String(p.id))?"open":""}><summary>View seller information</summary><div class="user-mini">${seller?profileAvatar(seller):`<div class="avatar">U</div>`}<div><strong>${esc(seller?.full_name||"Listing owner")}</strong><small>${esc(seller?.role||"Property owner")}</small>${seller?.email?`<a href="mailto:${esc(seller.email)}">${esc(seller.email)}</a>`:""}${seller?.phone?`<a href="tel:${esc(seller.phone)}">${esc(seller.phone)}</a>`:""}</div></div></details><div style="margin-top:13px">${me.role==="admin"||p.owner_username===me.username?`<button class="text-button" data-edit="property" data-id="${p.id}">Edit profile</button> <button class="text-button" data-del="properties" data-id="${p.id}">Delete</button>`:""}</div></div></article>`;}).join("")||'<div class="empty-state">No matching properties.</div>';
 }
 function renderTasks(){
     $("tasks-table").innerHTML=data.tasks.map(t=>`<tr><td><strong>${esc(t.title)}</strong></td><td>${esc(t.related_to)}</td><td>${esc(t.due_date)}</td><td><span class="tag">${esc(t.priority)}</span></td><td><select data-task-status="${t.id}">${["Open","In Progress","Done"].map(s=>`<option ${s===t.status?"selected":""}>${s}</option>`).join("")}</select></td><td><button class="row-action" data-edit="task" data-id="${t.id}">Edit</button> <button class="row-action" data-del="tasks" data-id="${t.id}">Delete</button></td></tr>`).join("")||'<tr><td colspan="6" class="empty-state">No tasks yet.</td></tr>';
@@ -228,7 +231,7 @@ function renderEvents(){
 const specs={
     deal:[["title","Deal name","text",1],["client","Client","text",1],["property_address","Property address","text"],["value","Deal value","number",1],["stage","Stage","select",1,stages]],
     contact:[["name","Full name","text",1],["email","Email","email"],["phone","Phone","text"],["role","Role","select",1,["Lead","Buyer","Seller","Both","Agent","Client"]],["source","Lead source","select",0,["Website","Referral","Open house","Social media","Other"]],["notes","Notes","textarea"]],
-    property:[["address","Street address","text",1],["city","City, State","text",1],["price","Price","number",1],["beds","Bedrooms","number"],["baths","Bathrooms","number"],["property_type","Type","select",0,["House","Condo","Townhouse","Multi-family","Land"]],["status","Status","select",0,["Available","Pending","Sold"]],["image_id","Property photo","image"]],
+    property:[["address","Street address","text",1],["city","City, State","text",1],["price","Price","number",1],["beds","Bedrooms","number"],["baths","Bathrooms","number"],["property_type","Type","select",0,["House","Condo","Townhouse","Multi-family","Land"]],["status","Status","select",0,["Available","Pending","Sold"]],["image_id","Primary property photo","image"]],
     task:[["title","Task","text",1],["related_to","Related deal","text"],["due_date","Due date","date"],["priority","Priority","select",0,["Low","Medium","High"]],["status","Status","select",0,["Open","In Progress","Done"]]],
     event:[["title","Event title","text",1],["event_date","Date and time","datetime-local",1],["location","Location","text"],["attendee","Attendee","text"],["description","Description","textarea"]]
 };
@@ -240,11 +243,23 @@ function openForm(t,item=null){formType=t;editing=item?.id??null;$("modal-title"
     ])).sort((a,b)=>a.localeCompare(b)):[];
     const dealPropertyOptions=t==="deal"?data.properties.filter(p=>p.status!=="Sold").slice().sort((a,b)=>String(a.address).localeCompare(String(b.address))):[];
     $("form-fields").innerHTML=existingClientPicker+specs[t].map(([k,label,kind,req,opts])=>{const v=item?.[k]??({stage:"Prospect",priority:"Medium",status:t==="property"?"Available":"Open",property_type:me.role==="client"?"House":""}[k]||"");let control=kind==="image"?`<div class="image-field"><img class="image-preview property-image-preview" alt="Property preview"><select name="${k}" id="property-image-select"><option value="">No property photo</option>${imageLibrary.map(i=>`<option value="${i.id}" ${String(i.id)===String(v)?"selected":""}>${esc(i.name)} · ${esc(i.uploadedBy)}</option>`).join("")}</select><input type="file" id="property-image-upload" accept="image/*"><small>Select an existing library image or upload a new property image.</small></div>`:kind==="select"?`<select name="${k}">${(me.role==="client"&&k==="property_type"?["House"]:opts).map(o=>`<option ${o===v?"selected":""}>${o}</option>`).join("")}</select>`:kind==="textarea"?`<textarea name="${k}">${esc(v)}</textarea>`:t==="deal"&&k==="client"?`<input name="${k}" type="text" list="deal-client-options" value="${esc(v)}" placeholder="Search registered clients or contacts" ${req?"required":""}><datalist id="deal-client-options">${dealClientOptions.map(name=>`<option value="${esc(name)}"></option>`).join("")}</datalist>`:t==="deal"&&k==="property_address"?`<input name="${k}" type="text" list="deal-property-options" value="${esc(v)}" placeholder="Search available properties"><datalist id="deal-property-options">${dealPropertyOptions.map(p=>`<option value="${esc(p.address)}">${esc([p.city,p.status].filter(Boolean).join(" · "))}</option>`).join("")}</datalist>`:`<input name="${k}" type="${kind}" value="${esc(v)}" ${req?"required":""} ${kind==="number"?'min="0" step="any"':""}>`;return `<div class="field ${kind==="textarea"?"full":""}"><label>${label}${req?" *":""}</label>${control}</div>`}).join("");
+    if(t==="property") {
+        const selected=(item?.photo_ids|| (item?.image_id?[item.image_id]:[])).map(String);
+        photoListOriginator=new PhotoListOriginator(selected); photoListHistory=new PhotoListHistoryCaretaker(photoListOriginator,20); lastPhotoSelection=[...selected];
+        $("form-fields").insertAdjacentHTML("beforeend", `<div class="field full"><label for="property-photo-list">Property photo list</label><select id="property-photo-list" multiple size="5">${imageLibrary.map(image=>`<option value="${image.id}" ${selected.includes(String(image.id))?"selected":""}>${esc(image.name)} · ${esc(image.uploadedBy)}</option>`).join("")}</select><small>Select multiple photos. Undo and redo restore the exact photo selection.</small><div class="button-row" style="display:flex;gap:8px;margin-top:8px"><button type="button" class="secondary-button" id="photo-undo">Undo photos</button><button type="button" class="secondary-button" id="photo-redo">Redo photos</button></div></div>`);
+        const select=$("property-photo-list");
+        const syncPhotoButtons=()=>{ $("photo-undo").disabled=!photoListHistory.canUndo; $("photo-redo").disabled=!photoListHistory.canRedo; };
+        select.addEventListener("change",()=>{photoListOriginator.state=lastPhotoSelection;photoListHistory.checkpoint();const next=[...select.selectedOptions].map(option=>option.value);photoListOriginator.state=next;lastPhotoSelection=next;syncPhotoButtons();});
+        $("photo-undo").addEventListener("click",()=>{if(!photoListHistory.undo())return;lastPhotoSelection=photoListOriginator.state;[...select.options].forEach(option=>option.selected=lastPhotoSelection.includes(option.value));syncPhotoButtons();});
+        $("photo-redo").addEventListener("click",()=>{if(!photoListHistory.redo())return;lastPhotoSelection=photoListOriginator.state;[...select.options].forEach(option=>option.selected=lastPhotoSelection.includes(option.value));syncPhotoButtons();});
+        syncPhotoButtons();
+    }
     $("modal").classList.remove("hidden");
     refreshImageSelectors();updatePropertyPreview();
 }
 function closeForm(){$("modal").classList.add("hidden");$("record-form").reset();editing=null;formType=null;}
 async function saveRecord(e){e.preventDefault();const p=Object.fromEntries(new FormData(e.currentTarget).entries());if(formType==="contact"){p.client_username=p.client_account||"";delete p.client_account;}if(me.role==="client"&&formType==="property"&&editing===null){
+        p.photo_ids=[...($("property-photo-list")?.selectedOptions||[])].map(option=>Number(option.value));
         p.property_type="House";p.status="Available";["price","beds","baths"].forEach(k=>{if(k in p)p[k]=Number(p[k]||0)});
         try{const result=await api("/api/properties",{method:"POST",body:JSON.stringify(p)});data.properties.unshift(result.property);closeForm();render();toast("House posted successfully. It is now visible in the public marketplace.");}
         catch(error){toast(`House was not saved: ${error.message}`);}
@@ -252,6 +267,7 @@ async function saveRecord(e){e.preventDefault();const p=Object.fromEntries(new F
     }
     ["value","price","beds","baths"].forEach(k=>{if(k in p)p[k]=Number(p[k]||0)});
     const table={deal:"deals",contact:"contacts",property:"properties",task:"tasks",event:"events"}[formType];
+    if(formType==="property") { p.photo_ids=[...($("property-photo-list")?.selectedOptions||[])].map(option=>Number(option.value)); }
     if(formType==="property"&&editing!==null){
         const propertyId=Number(editing);
         try{

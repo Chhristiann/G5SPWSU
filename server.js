@@ -385,6 +385,7 @@ const server = http.createServer(async (req, res) => {
                     property_type: user.role === "client" ? "House" : String(body.property_type ?? existing.property_type),
                     status: user.role === "client" ? String(body.status ?? existing.status) : String(body.status ?? existing.status),
                     image_id: body.image_id === undefined ? existing.image_id : (body.image_id ? Number(body.image_id) : null),
+                    photo_ids: Array.isArray(body.photo_ids) ? body.photo_ids.map(Number).filter(Number.isSafeInteger) : (existing.photo_ids || (existing.image_id ? [existing.image_id] : [])),
                     id: propertyId
                 };
                 if (!property.address || !property.city) return sendJson(res, 400, { error: "A street address and city are required." });
@@ -426,6 +427,7 @@ const server = http.createServer(async (req, res) => {
                     property_type: "House",
                     status: "Available",
                     image_id: body.image_id ? Number(body.image_id) : null,
+                    photo_ids: Array.isArray(body.photo_ids) ? body.photo_ids.map(Number).filter(Number.isSafeInteger) : (body.image_id ? [Number(body.image_id)] : []),
                     owner_username: user.username
                 };
                 const fields = SQL_FIELDS.properties;
